@@ -2,36 +2,25 @@
 const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
-/* o olho: abre, mostra a tattoo na pupila e troca a cada piscada */
-{const hero=$('.hero'),olho=$('.olho'),vivo=$('.vivo'),tr=$('.tracos'),lu=$('.lu'),lb=$('.li'),ci=$('.ci'),pup=$('.pupila img');
-let visivel=true,geo;new IntersectionObserver(e=>{visivel=e[0].isIntersecting}).observe(hero);
-const mede=()=>{const pe=matchMedia('(orientation:portrait)').matches,c=vivo.getBoundingClientRect(),X=pe?1.36:3.7,r=c.width/2/X;
-  geo={r,x:c.width/2,y:2*r,a:(pe?1.32:2.45)*r,u:(pe?.97:.95)*r,l:(pe?.93:.9)*r,n:pe?46:72}};
-const sorte=Array.from({length:80},(_,i)=>.82+.3*(((i*7919)%97)/97));
-const f=n=>n.toFixed(1);
-function desenha(t){const {r,x,y,a,u,l,n}=geo,k=4/3,q=l*.72,yu=(-u+(q+u)*t)*k,yl=(l+(q-l)*t)*k;
-  const U=`${f(x-a/2)} ${f(y+yu)} ${f(x+a/2)} ${f(y+yu)} ${f(x+a)} ${f(y)}`,I=`${f(x+a/2)} ${f(y+yl)} ${f(x-a/2)} ${f(y+yl)} ${f(x-a)} ${f(y)}`;
-  vivo.style.clipPath=`path("M${f(x-a)} ${f(y)}C${U}C${I}Z")`;
-  lu.setAttribute('d',`M${f(x-a)} ${f(y)}C${U}`);lb.setAttribute('d',`M${f(x+a)} ${f(y)}C${I}`);
-  let d='';for(let i=0;i<n;i++){const s=.05+.9*i/(n-1),m=1-s,bx=x-a*m*m*m-1.5*a*m*m*s+1.5*a*m*s*s+a*s*s*s,by=y+3*s*m*yu,
-    c=r*.34*(.5+.5*Math.sin(Math.PI*s))*sorte[i],dx=(s-.5)*1.25,dy=-1+1.7*t,w=r*.0135;
-    d+=`M${f(bx-w)} ${f(by)}Q${f(bx+dx*c*.35)} ${f(by+dy*c*.62)} ${f(bx+dx*c*1.15)} ${f(by+dy*c)}Q${f(bx+dx*c*.35+w)} ${f(by+dy*c*.55)} ${f(bx+w)} ${f(by)}Z`}
-  ci.setAttribute('d',d)}
-const pronto=()=>{mede();lu.setAttribute('stroke-width',f(geo.r*.075));lb.setAttribute('stroke-width',f(geo.r*.03))};
-const vai=(de,ate,ms,e)=>new Promise(ok=>{let i0;const p=h=>{i0??=h;const v=Math.min(1,(h-i0)/ms);desenha(de+(ate-de)*e(v));v<1?requestAnimationFrame(p):ok()};requestAnimationFrame(p)});
-const sai=v=>1-(1-v)**3,entra=v=>v*v;
-const fila=['choque','india','leao','onca','kali','tigre','gueixa','medalha'],suf=()=>geo.r*1.54*Math.min(devicePixelRatio,2)>560?'':'-p';let vez=0,pisca=true;
-pronto();desenha(1);
-const carrega=n=>{const i=new Image;i.src=`img/pupila/${n}${suf()}.webp`;return i.decode().then(()=>i.src,()=>null)};
-async function troca(){if(pisca||!visivel||document.hidden)return;pisca=true;const s=await carrega(fila[(vez+1)%fila.length]);
-  if(s){vez++;await vai(0,1,150,entra);pup.src=s;await pup.decode().catch(()=>{});await vai(1,0,380,sai)}pisca=false}
-Promise.all([$('.iris>img'),$('.esclera'),$('.pele'),pup].map(i=>i.decode().catch(()=>{}))).then(async()=>{
-  if(calmo){desenha(0);pisca=false;return}await new Promise(r=>setTimeout(r,120));await vai(1,0,620,sai);pisca=false;setInterval(troca,3300)});
-addEventListener('resize',()=>{pronto();if(!pisca)desenha(0)});}
+/* rostos em faixas: cada faixa desliza sozinha, as tattoos se misturam e travam num rosto inteiro */
+{const hero=$('.hero'),filas=$$('.fila'),cor=$('.cor'),nome=$$('.hero h1 span'),E='cubic-bezier(.3,.75,.2,1)';
+const ordem=['choque','leao','india','mascara','gueixa','anubis','kali'];let at=0,visivel=true;
+new IntersectionObserver(e=>{visivel=e[0].isIntersecting}).observe(hero);
+const espera=t=>new Promise(r=>setTimeout(r,t)),passo=()=>filas[0].firstElementChild.getBoundingClientRect().width;
+const some=v=>cor.animate([{opacity:v?0:1},{opacity:v?1:0}],{duration:v?420:200,easing:'ease-out',fill:'forwards'}).finished;
+const torto=['.07em','-.07em','.07em'],solta=i=>nome[i].style.transform=`translateX(${torto[i]})`;
+const anda=async(i,n)=>{solta(i);const f=filas[i];await f.animate([{transform:'none'},{transform:`translateX(${-n*passo()}px)`}],{duration:n>1?620:460,easing:E}).finished;for(let k=0;k<n;k++)f.append(f.firstElementChild)};
+const carrega=n=>{const i=new Image;i.src=`img/rostos/${n}-cor.webp`;return i.decode().then(()=>i.src,()=>null)};
+const roda=async()=>{const p=(at+2)%7,s=await carrega(ordem[p]);if(!s)return;await some(false);
+  await anda(0,1);await espera(160);await anda(1,2);await espera(420);await anda(2,1);await espera(420);await anda(0,1);await espera(260);await anda(2,1);
+  at=p;cor.src=s;await cor.decode().catch(()=>{});nome.forEach(n=>n.style.transform='');await some(true)};
+const ciclo=async()=>{for(;;){await espera(2100);if(visivel&&!document.hidden)await roda()}};
+if(!calmo){const w=passo();nome.forEach((n,i)=>n.animate([{transform:`translateX(${i%2?-1.1:1.1}em)`,opacity:0},{transform:'none',opacity:1}],{duration:850,delay:80+i*70,easing:'cubic-bezier(.16,.84,.32,1)',fill:'backwards'}));
+  cor.style.opacity=0;Promise.all([...filas.map((f,i)=>f.animate([{transform:`translateX(${(i%2?-1:1)*w*2}px)`},{transform:'none'}],{duration:1000,delay:i*110,easing:'cubic-bezier(.16,.84,.32,1)',fill:'backwards'}).finished),cor.decode().catch(()=>{})]).then(()=>some(true)).then(ciclo)}}
 /* imagens abaixo da dobra entram logo depois da abertura */
 const solta=()=>{$$('[data-src]').forEach(e=>{e.src=e.dataset.src;e.removeAttribute('data-src')})};
 addEventListener('load',()=>setTimeout(solta,1500));['pointerdown','scroll','keydown'].forEach(e=>addEventListener(e,solta,{once:true,passive:true}));
-const nav=$('.nav');addEventListener('scroll',()=>nav.classList.toggle('desceu',scrollY>30),{passive:true});
+const nav=$('.nav');addEventListener('scroll',()=>{nav.classList.toggle('desceu',scrollY>30);nav.classList.toggle('passou',scrollY>innerHeight*.75)},{passive:true});
 const ob=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');ob.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});$$('.sobe').forEach(e=>ob.observe(e));
 /* menu */
 const menu=$('#menu'),abre=$('.abre');const fm=v=>{menu.hidden=!v;abre.setAttribute('aria-expanded',v);abre.textContent=v?'Fechar':'Menu';document.body.style.overflow=v?'hidden':''};

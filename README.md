@@ -1,5 +1,5 @@
 # Pedro Jonez, prévia LRGZ
-Site estático. Hero: olho em pontilhismo que pisca e mostra uma tattoo diferente na pupila a cada piscada.
+Site estático. Hero: rostos tatuados por ele em tres faixas (testa, olhos, boca) que deslizam, se misturam e travam num rosto inteiro.
 
 ## CONFIRMAR
 - WhatsApp dos orçamentos (usado o que ele publicou em out/2025)
