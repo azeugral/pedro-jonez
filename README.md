@@ -8,3 +8,6 @@ Site estático. Hero: rostos tatuados por ele em tres faixas (testa, olhos, boca
 - Projetos disponíveis: quais seguem livres e valores
 - Horas de cada peça (tiradas das legendas)
 - Autorização das fotos de clientes e logo própria, se houver
+
+## Painel de edição (/admin)
+LRGZ Hub, site id `pedro-jonez`. O `index.html` é a fonte: sempre `git pull` antes de mexer e não rodar os scripts de montagem (`monta.py`, `pagina.py`, `obras.py`, `painel.py`), que apagariam as edições do Pedro.
